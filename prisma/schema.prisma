@@ -1,0 +1,79 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id          String   @id @default(uuid())
+  clerkId     String   @unique
+  email       String   @unique
+  nickname    String?
+  avatarUrl   String?
+  streak      Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  lastActive  DateTime @default(now())
+
+  journals    Journal[]
+  reflections ReflectionSession[]
+}
+
+model Story {
+  id          String   @id @default(uuid())
+  title       String
+  content     String
+  coverImage  String?
+  readingTime Int      // in minutes
+  category    String
+  mood        String?
+  tags        String[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  published   Boolean  @default(false)
+}
+
+model Journal {
+  id          String   @id @default(uuid())
+  userId      String
+  title       String?
+  content     String
+  mood        String?
+  coverColor  String?
+  isFavorite  Boolean  @default(false)
+  isArchived  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ReflectionSession {
+  id                String   @id @default(uuid())
+  userId            String
+  startedAt         DateTime @default(now())
+  endedAt           DateTime?
+  emotionSummary    String?
+  reflectionSummary String?
+  keyThoughts       String[]
+  smallStep         String?
+  gratitudePrompt   String?
+  
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages          ReflectionMessage[]
+}
+
+model ReflectionMessage {
+  id          String   @id @default(uuid())
+  sessionId   String
+  role        String   // "user" or "companion"
+  content     String
+  createdAt   DateTime @default(now())
+
+  session     ReflectionSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
